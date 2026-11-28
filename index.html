@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Presupuestos - Eventos de Pizza</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        forno: {
+                            dark: '#141210',
+                            card: '#1E1B18',
+                            border: '#322D28',
+                            terracotta: '#D94E34',
+                            terracottaHover: '#B93E27',
+                            amber: '#F59E0B',
+                            amberSoft: 'rgba(245, 158, 11, 0.12)',
+                            cream: '#F5F0EB',
+                            muted: '#A39B93'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ocultar flechas predeterminadas en inputs numéricos */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-forno-dark text-forno-cream font-sans antialiased min-h-screen pb-12 selection:bg-forno-terracotta selection:text-white">
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 bg-emerald-600 text-white px-5 py-3 rounded-2xl shadow-2xl font-medium text-sm transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toastMessage">Presupuesto copiado para WhatsApp</span>
+    </div>
+
+    <!-- Header Principal -->
+    <header class="bg-forno-card/90 backdrop-blur-md border-b border-forno-border sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <!-- Icono Horno / Llama SVG -->
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-forno-terracotta to-amber-600 flex items-center justify-center shadow-lg shadow-forno-terracotta/20 shrink-0">
+                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z" />
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-forno-amber block">Catering Artesanal</span>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">Calculadora de Presupuestos</h1>
+                </div>
+            </div>
+            <button onclick="resetAll()" title="Restablecer valores" class="p-2.5 rounded-xl bg-forno-dark/70 hover:bg-forno-border text-forno-muted hover:text-white border border-forno-border transition active:scale-95">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-3xl mx-auto px-4 pt-6 space-y-5">
+
+        <!-- SECCIÓN 1: Invitados del Evento -->
+        <section class="bg-forno-card border border-forno-border rounded-3xl p-5 sm:p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-forno-amber flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    Cantidad de Invitados
+                </h2>
+                <span id="totalGuestsBadge" class="text-xs font-semibold bg-forno-dark px-3 py-1 rounded-full border border-forno-border text-forno-muted">
+                    Total: 40 personas
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Adultos -->
+                <div class="bg-forno-dark/80 border border-forno-border rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="mb-3">
+                        <label for="adultsInput" class="block font-bold text-base text-white">Adultos</label>
+                        <p class="text-xs text-forno-muted">Mayores de 12 años (2 pizzas c/ 3 pers.)</p>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <button type="button" onclick="adjustGuests('adults', -1)" class="w-12 h-12 rounded-xl bg-forno-card hover:bg-forno-border border border-forno-border text-white font-bold text-xl flex items-center justify-center transition active:scale-95 select-none">−</button>
+                        <input type="number" id="adultsInput" value="20" min="0" max="1000" oninput="handleInputChange()" class="w-full h-12 bg-transparent text-center text-2xl font-extrabold text-white focus:outline-none focus:ring-2 focus:ring-forno-amber rounded-xl">
+                        <button type="button" onclick="adjustGuests('adults', 1)" class="w-12 h-12 rounded-xl bg-forno-terracotta hover:bg-forno-terracottaHover text-white font-bold text-xl flex items-center justify-center transition active:scale-95 shadow-md select-none">+</button>
+                    </div>
+                </div>
+
+                <!-- Niños hasta 12 años -->
+                <div class="bg-forno-dark/80 border border-forno-border rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="mb-3">
+                        <label for="kidsInput" class="block font-bold text-base text-white">Niños <span class="text-forno-amber font-semibold text-xs bg-forno-amberSoft px-2 py-0.5 rounded-md ml-1">hasta 12 años</span></label>
+                        <p class="text-xs text-forno-muted">Consumo estimado: 0,5 adulto (1 pizza c/ 3 niños)</p>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <button type="button" onclick="adjustGuests('kids', -1)" class="w-12 h-12 rounded-xl bg-forno-card hover:bg-forno-border border border-forno-border text-white font-bold text-xl flex items-center justify-center transition active:scale-95 select-none">−</button>
+                        <input type="number" id="kidsInput" value="20" min="0" max="1000" oninput="handleInputChange()" class="w-full h-12 bg-transparent text-center text-2xl font-extrabold text-white focus:outline-none focus:ring-2 focus:ring-forno-amber rounded-xl">
+                        <button type="button" onclick="adjustGuests('kids', 1)" class="w-12 h-12 rounded-xl bg-forno-terracotta hover:bg-forno-terracottaHover text-white font-bold text-xl flex items-center justify-center transition active:scale-95 shadow-md select-none">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toggle Margen de Seguridad -->
+            <div class="mt-4 pt-4 border-t border-forno-border flex items-center justify-between gap-4">
+                <div>
+                    <div class="font-semibold text-sm text-white flex items-center gap-2">
+                        Margen de seguridad (+10%)
+                        <span class="text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded-md">Recomendado</span>
+                    </div>
+                    <p class="text-xs text-forno-muted mt-0.5">Cubre variaciones si asisten más hombres o niños de 10-12 años.</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                    <input type="checkbox" id="safetyMarginToggle" checked onchange="handleInputChange()" class="sr-only peer">
+                    <div class="w-12 h-7 bg-forno-dark border border-forno-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-forno-muted peer-checked:after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-forno-terracotta peer-checked:border-forno-terracotta"></div>
+                </label>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: Desglose de Cálculo y Presupuesto Final -->
+        <section class="bg-gradient-to-b from-forno-card to-[#191614] border border-forno-border rounded-3xl p-5 sm:p-6 shadow-2xl relative overflow-hidden">
+            <!-- Acento decorativo superior -->
+            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-forno-terracotta via-forno-amber to-forno-terracotta"></div>
+
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-forno-amber flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    Cálculo de Pizzas y Costos
+                </h2>
+                <span id="manualBadge" class="hidden text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
+                    Ajuste manual activo
+                </span>
+            </div>
+
+            <!-- Desglose técnico de consumo -->
+            <div class="grid grid-cols-3 gap-2.5 mb-5">
+                <div class="bg-forno-dark/70 border border-forno-border rounded-2xl p-3 text-center">
+                    <span class="block text-[11px] text-forno-muted uppercase font-semibold">Adultos</span>
+                    <span id="adultsPizzasExact" class="block text-base sm:text-lg font-bold text-white mt-0.5">13,33</span>
+                    <span class="block text-[11px] text-forno-muted">pizzas base</span>
+                </div>
+                <div class="bg-forno-dark/70 border border-forno-border rounded-2xl p-3 text-center">
+                    <span class="block text-[11px] text-forno-muted uppercase font-semibold">Niños (≤12)</span>
+                    <span id="kidsPizzasExact" class="block text-base sm:text-lg font-bold text-white mt-0.5">6,67</span>
+                    <span class="block text-[11px] text-forno-muted">pizzas base</span>
+                </div>
+                <div class="bg-forno-dark/70 border border-forno-border rounded-2xl p-3 text-center">
+                    <span class="block text-[11px] text-forno-muted uppercase font-semibold">Base Exacta</span>
+                    <span id="baseTotalExact" class="block text-base sm:text-lg font-bold text-forno-amber mt-0.5">20,00</span>
+                    <span class="block text-[11px] text-forno-muted">sin margen</span>
+                </div>
+            </div>
+
+            <!-- Selector de Cantidad Final de Pizzas a Cotizar (con ajuste manual +/-) -->
+            <div class="bg-forno-dark border-2 border-forno-border rounded-2xl p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-forno-amber block">Cantidad a Cotizar</span>
+                    <span class="text-sm text-forno-muted" id="pizzaCalcNote">Incluye +10% de margen redondeado</span>
+                </div>
+                <div class="flex items-center justify-between sm:justify-end gap-3">
+                    <button type="button" onclick="adjustFinalPizzas(-1)" class="w-11 h-11 rounded-xl bg-forno-card hover:bg-forno-border border border-forno-border text-white font-bold text-xl flex items-center justify-center transition active:scale-95 select-none">−</button>
+                    <div class="text-center min-w-[85px]">
+                        <span id="finalPizzasDisplay" class="text-3xl font-extrabold text-white">22</span>
+                        <span class="block text-[11px] font-semibold text-forno-muted uppercase">pizzas</span>
+                    </div>
+                    <button type="button" onclick="adjustFinalPizzas(1)" class="w-11 h-11 rounded-xl bg-forno-card hover:bg-forno-border border border-forno-border text-white font-bold text-xl flex items-center justify-center transition active:scale-95 select-none">+</button>
+                </div>
+            </div>
+
+            <!-- Resumen Financiero en Guaraníes -->
+            <div class="space-y-2.5 text-sm border-t border-forno-border pt-4">
+                <div class="flex justify-between items-center text-forno-muted">
+                    <span id="subtotalLabel">22 pizzas × 45.000 Gs.</span>
+                    <span id="subtotalValue" class="font-semibold text-white">990.000 Gs.</span>
+                </div>
+                <div class="flex justify-between items-center text-forno-muted">
+                    <span class="flex items-center gap-1.5">
+                        Movilidad / Traslado
+                        <span id="mobilityStatusTag" class="text-[10px] bg-forno-border text-forno-cream px-1.5 py-0.5 rounded">Incluido</span>
+                    </span>
+                    <span id="mobilityValue" class="font-semibold text-white">200.000 Gs.</span>
+                </div>
+
+                <!-- Total Destacado -->
+                <div class="mt-4 pt-4 border-t border-forno-border flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-forno-muted block">Total del Presupuesto</span>
+                        <span id="perGuestCost" class="text-xs text-forno-amber font-medium">Promedio: 29.750 Gs. por invitado</span>
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <span id="grandTotalValue" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">1.190.000 Gs.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: Parámetros y Tarifas Editables (Colapsable) -->
+        <section class="bg-forno-card border border-forno-border rounded-3xl overflow-hidden shadow-lg">
+            <button type="button" onclick="toggleSettings()" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-forno-border/30 transition">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-5 h-5 text-forno-amber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <div>
+                        <span class="font-bold text-sm text-white block">Tarifas y Parámetros del Servicio</span>
+                        <span class="text-xs text-forno-muted">45.000 Gs./pizza • 200.000 Gs. movilidad • Regla 2 pizzas / 3 adultos</span>
+                    </div>
+                </div>
+                <svg id="settingsChevron" class="w-5 h-5 text-forno-muted transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+
+            <div id="settingsPanel" class="hidden px-5 pb-5 pt-2 border-t border-forno-border space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Precio por pizza -->
+                    <div>
+                        <label for="pricePerPizzaInput" class="block text-xs font-semibold text-forno-muted uppercase mb-1.5">Precio por Pizza (Gs.)</label>
+                        <input type="number" id="pricePerPizzaInput" value="45000" step="1000" min="0" oninput="recalculateAll()" class="w-full bg-forno-dark border border-forno-border rounded-xl px-3.5 py-2.5 text-white font-bold focus:outline-none focus:border-forno-amber">
+                    </div>
+
+                    <!-- Costo movilidad -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="mobilityCostInput" class="text-xs font-semibold text-forno-muted uppercase">Movilidad (Gs.)</label>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs text-forno-amber font-semibold">
+                                <input type="checkbox" id="includeMobilityToggle" checked onchange="recalculateAll()" class="accent-forno-terracotta rounded">
+                                Cobrar traslado
+                            </label>
+                        </div>
+                        <input type="number" id="mobilityCostInput" value="200000" step="10000" min="0" oninput="recalculateAll()" class="w-full bg-forno-dark border border-forno-border rounded-xl px-3.5 py-2.5 text-white font-bold focus:outline-none focus:border-forno-amber">
+                    </div>
+                </div>
+
+                <!-- Nota personalizable para WhatsApp -->
+                <div>
+                    <label for="serviceNoteInput" class="block text-xs font-semibold text-forno-muted uppercase mb-1.5">Nota incluida en el presupuesto</label>
+                    <input type="text" id="serviceNoteInput" value="Incluye horno pizzero en el lugar, maestro pizzero, insumos frescos y servicio completo." oninput="updateWhatsappPreview()" class="w-full bg-forno-dark border border-forno-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-forno-amber">
+                </div>
+
+                <div class="bg-forno-dark/60 rounded-xl p-3 text-xs text-forno-muted border border-forno-border/60">
+                    <strong class="text-forno-cream">Criterio de consumo aplicado:</strong> 2 pizzas cada 3 adultos (0,667 pizzas/adulto) y niños hasta 12 años equivalen a medio adulto (0,333 pizzas/niño).
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: Generador de Mensaje para WhatsApp -->
+        <section class="bg-forno-card border border-forno-border rounded-3xl p-5 sm:p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                    </svg>
+                    Presupuesto Listo para WhatsApp
+                </h2>
+                <span class="text-xs text-forno-muted">Vista previa</span>
+            </div>
+
+            <!-- Caja de texto con vista previa del mensaje -->
+            <div class="bg-forno-dark border border-forno-border rounded-2xl p-4 mb-4">
+                <pre id="whatsappPreview" class="whitespace-pre-wrap font-sans text-sm text-forno-cream leading-relaxed"></pre>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" onclick="copyWhatsappMessage()" class="w-full py-3.5 px-5 rounded-2xl bg-forno-terracotta hover:bg-forno-terracottaHover text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-forno-terracotta/25 transition active:scale-[0.98]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                    </svg>
+                    Copiar Presupuesto
+                </button>
+
+                <a id="whatsappDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition active:scale-[0.98]">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                    </svg>
+                    Enviar por WhatsApp
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Estado de la aplicación
+        let manualPizzasOverride = null;
+
+        // Formateador de Guaraníes con punto como separador de miles
+        function formatGs(amount) {
+            const rounded = Math.round(amount || 0);
+            return rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " Gs.";
+        }
+
+        // Formateador decimal con coma (ej: 13,33)
+        function formatDecimal(num) {
+            return num.toFixed(2).replace('.', ',');
+        }
+
+        // Ajustar cantidad de adultos o niños con botones +/-
+        function adjustGuests(type, delta) {
+            const input = document.getElementById(type === 'adults' ? 'adultsInput' : 'kidsInput');
+            let current = parseInt(input.value, 10) || 0;
+            current = Math.max(0, current + delta);
+            input.value = current;
+            handleInputChange();
+        }
+
+        // Cuando cambian los invitados o el toggle de margen, se reinicia el ajuste manual
+        function handleInputChange() {
+            manualPizzasOverride = null;
+            recalculateAll();
+        }
+
+        // Ajuste manual +/- sobre la cantidad final de pizzas a cotizar
+        function adjustFinalPizzas(delta) {
+            const currentDisplayed = parseInt(document.getElementById('finalPizzasDisplay').textContent, 10) || 0;
+            const nextVal = Math.max(1, currentDisplayed + delta);
+            manualPizzasOverride = nextVal;
+            recalculateAll();
+        }
+
+        // Mostrar / ocultar configuración de tarifas
+        function toggleSettings() {
+            const panel = document.getElementById('settingsPanel');
+            const chevron = document.getElementById('settingsChevron');
+            panel.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        // Restablecer valores por defecto
+        function resetAll() {
+            document.getElementById('adultsInput').value = 20;
+            document.getElementById('kidsInput').value = 20;
+            document.getElementById('safetyMarginToggle').checked = true;
+            document.getElementById('pricePerPizzaInput').value = 45000;
+            document.getElementById('mobilityCostInput').value = 200000;
+            document.getElementById('includeMobilityToggle').checked = true;
+            manualPizzasOverride = null;
+            recalculateAll();
+            showToast("Valores restablecidos por defecto");
+        }
+
+        // Función principal de cálculo
+        function recalculateAll() {
+            const adults = Math.max(0, parseInt(document.getElementById('adultsInput').value, 10) || 0);
+            const kids = Math.max(0, parseInt(document.getElementById('kidsInput').value, 10) || 0);
+            const useSafetyMargin = document.getElementById('safetyMarginToggle').checked;
+
+            const pricePerPizza = Math.max(0, parseInt(document.getElementById('pricePerPizzaInput').value, 10) || 0);
+            const includeMobility = document.getElementById('includeMobilityToggle').checked;
+            const mobilityCost = includeMobility ? Math.max(0, parseInt(document.getElementById('mobilityCostInput').value, 10) || 0) : 0;
+
+            // Actualizar badge total invitados
+            const totalGuests = adults + kids;
+            document.getElementById('totalGuestsBadge').textContent = `Total: ${totalGuests} ${totalGuests === 1 ? 'persona' : 'personas'}`;
+
+            // Regla comprobada:
+            // Adultos: 2 pizzas cada 3 personas (2/3 = 0.6667)
+            // Niños hasta 12 años: 0.5 adulto -> 1 pizza cada 3 niños (1/3 = 0.3333)
+            const adultsPizzas = adults * (2 / 3);
+            const kidsPizzas = kids * (1 / 3);
+            const baseTotal = adultsPizzas + kidsPizzas;
+
+            // Actualizar tarjetas de desglose exacto
+            document.getElementById('adultsPizzasExact').textContent = formatDecimal(adultsPizzas);
+            document.getElementById('kidsPizzasExact').textContent = formatDecimal(kidsPizzas);
+            document.getElementById('baseTotalExact').textContent = formatDecimal(baseTotal);
+
+            // Cálculo sugerido
+            let calculatedPizzas = 0;
+            if (baseTotal > 0) {
+                calculatedPizzas = useSafetyMargin ? Math.ceil(baseTotal * 1.10) : Math.ceil(baseTotal);
+            }
+
+            // Determinar cantidad final (automática vs ajuste manual)
+            const finalPizzas = manualPizzasOverride !== null ? manualPizzasOverride : calculatedPizzas;
+
+            // Actualizar etiquetas de estado
+            const manualBadge = document.getElementById('manualBadge');
+            const pizzaCalcNote = document.getElementById('pizzaCalcNote');
+            if (manualPizzasOverride !== null) {
+                manualBadge.classList.remove('hidden');
+                pizzaCalcNote.textContent = `Sugerido automático: ${calculatedPizzas} pizzas`;
+            } else {
+                manualBadge.classList.add('hidden');
+                pizzaCalcNote.textContent = useSafetyMargin 
+                    ? 'Incluye +10% de margen redondeado' 
+                    : 'Cálculo base exacto redondeado';
+            }
+
+            document.getElementById('finalPizzasDisplay').textContent = finalPizzas;
+
+            // Cálculos monetarios en Guaraníes
+            const pizzasSubtotal = finalPizzas * pricePerPizza;
+            const grandTotal = pizzasSubtotal + mobilityCost;
+            const avgPerGuest = totalGuests > 0 ? Math.round(grandTotal / totalGuests) : 0;
+
+            document.getElementById('subtotalLabel').textContent = `${finalPizzas} ${finalPizzas === 1 ? 'pizza' : 'pizzas'} × ${formatGs(pricePerPizza)}`;
+            document.getElementById('subtotalValue').textContent = formatGs(pizzasSubtotal);
+
+            const mobilityTag = document.getElementById('mobilityStatusTag');
+            if (includeMobility) {
+                mobilityTag.textContent = 'Incluido';
+                mobilityTag.className = 'text-[10px] bg-forno-border text-forno-cream px-1.5 py-0.5 rounded';
+            } else {
+                mobilityTag.textContent = 'No incluido';
+                mobilityTag.className = 'text-[10px] bg-red-500/20 text-red-300 px-1.5 py-0.5 rounded';
+            }
+            document.getElementById('mobilityValue').textContent = formatGs(mobilityCost);
+
+            document.getElementById('grandTotalValue').textContent = formatGs(grandTotal);
+            document.getElementById('perGuestCost').textContent = totalGuests > 0 
+                ? `Promedio: ${formatGs(avgPerGuest)} por invitado` 
+                : 'Ingresa invitados para calcular promedio';
+
+            // Actualizar vista previa de WhatsApp
+            updateWhatsappPreview(adults, kids, finalPizzas, pricePerPizza, pizzasSubtotal, includeMobility, mobilityCost, grandTotal);
+        }
+
+        // Generar texto formateado para WhatsApp
+        function updateWhatsappPreview(adults, kids, finalPizzas, pricePerPizza, pizzasSubtotal, includeMobility, mobilityCost, grandTotal) {
+            // Si se llama directamente desde el input de nota, recalcular todo
+            if (arguments.length === 0) {
+                recalculateAll();
+                return;
+            }
+
+            const serviceNote = document.getElementById('serviceNoteInput').value.trim();
+
+            let lines = [
+                `🍕 *PRESUPUESTO - EVENTO DE PIZZAS* 🔥`,
+                ``,
+                `👥 *Invitados estimados:*`,
+                `• Adultos: ${adults}`,
+                `• Niños (hasta 12 años): ${kids}`,
+                ``,
+                `📋 *Detalle del Servicio:*`,
+                `• Cantidad sugerida: *${finalPizzas} pizzas* (${formatGs(pricePerPizza)} c/u)`,
+                `• Subtotal pizzas: ${formatGs(pizzasSubtotal)}`
+            ];
+
+            if (includeMobility) {
+                lines.push(`• Movilidad / Traslado: ${formatGs(mobilityCost)}`);
+            }
+
+            lines.push(``);
+            lines.push(`💰 *TOTAL PRESUPUESTO: ${formatGs(grandTotal)}*`);
+
+            if (serviceNote) {
+                lines.push(``);
+                lines.push(`✨ _${serviceNote}_`);
+            }
+
+            lines.push(``);
+            lines.push(`¿Confirmamos la fecha para encender el horno? 🔥`);
+
+            const fullText = lines.join('\n');
+            document.getElementById('whatsappPreview').textContent = fullText;
+
+            // Actualizar enlace directo wa.me
+            const encodedText = encodeURIComponent(fullText);
+            document.getElementById('whatsappDirectLink').href = `https://wa.me/?text=${encodedText}`;
+        }
+
+        // Copiar mensaje al portapapeles (compatible con iframes y móviles)
+        function copyWhatsappMessage() {
+            const textToCopy = document.getElementById('whatsappPreview').textContent;
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = textToCopy;
+            tempTextArea.style.position = 'fixed';
+            tempTextArea.style.left = '-9999px';
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            tempTextArea.setSelectionRange(0, 99999);
+
+            try {
+                document.execCommand('copy');
+                showToast("¡Presupuesto copiado! Listo para pegar en WhatsApp");
+            } catch (err) {
+                showToast("No se pudo copiar automáticamente");
+            }
+
+            document.body.removeChild(tempTextArea);
+        }
+
+        // Mostrar notificación toast temporal
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2800);
+        }
+
+        // Inicializar al cargar la página
+        window.addEventListener('DOMContentLoaded', () => {
+            recalculateAll();
+        });
+    </script>
+</body>
+</html>
